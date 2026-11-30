@@ -1,5 +1,5 @@
 {
- "maj": "2026-11-29T13:26+00:00",
+ "maj": "2026-11-30T15:29+00:00",
  "apps": {
   "moniteur": {
    "statut": 200,
@@ -136,6 +136,11 @@
    "modif": "2026-05-02",
    "vu": "initial"
   },
+  "ix-ilots": {
+   "statut": 200,
+   "modif": "2026-11-30",
+   "vu": "2026-11-30"
+  },
   "ix-repartition-postes-presentation": {
    "statut": 200,
    "modif": "2026-11-27",
@@ -143,6 +148,15 @@
   }
  },
  "trouvees": [
+  {
+   "id": "ix-ilots",
+   "nom": "Ilots",
+   "desc": "",
+   "url": "https://mike8999.github.io/isole-x/ilots/",
+   "host": "github",
+   "depot": "isole-x",
+   "dossier": "ilots"
+  },
   {
    "id": "ix-repartition-postes-presentation",
    "nom": "Repartition postes presentation",
