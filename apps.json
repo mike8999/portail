@@ -18,6 +18,7 @@
 
     {"id":"isolex","nom":"Isole x !","url":"https://mike8999.github.io/isole-x/","alt":"https://isole-x.netlify.app/","host":"github","cat":"jeux","ico":"x","niveaux":["2de","1re","Tle"],"desc":"Jeu de cartes : isoler l'inconnue d'une équation, comme une boîte magique.","depot":"isole-x","dossier":"index.html"},
     {"id":"jungle","nom":"Isole x ! Jungle — collège & seconde","url":"https://mike8999.github.io/isole-x/college/","host":"github","cat":"jeux","ico":"leaf","niveaux":["College","2de"],"desc":"Libérer l'œuf doré x au milieu des jetons, monde par monde.","depot":"isole-x","dossier":"college"},
+    {"id":"arrondis","nom":"Arrondis ! Jungle","url":"https://mike8999.github.io/isole-x/arrondi/","host":"github","cat":"jeux","ico":"gauge","niveaux":["2de","1re","Tle"],"desc":"S'entraîner à arrondir une mesure : incertitude, valeur, résultat complet et chiffres significatifs, avec aide à chaque erreur.","depot":"isole-x","dossier":"arrondi"},
     {"id":"atelier","nom":"L'atelier STI2D","url":"https://mike8999.github.io/isole-x/v3/","host":"github","cat":"jeux","ico":"flask","niveaux":["1re","Tle"],"desc":"Deux établis pour s'entraîner : Isole x ! (maths) et Physic's & Co (chimie).","depot":"isole-x","dossier":"v3"},
     {"id":"neon","nom":"Neon Rush STI2D","url":"https://mike8999.github.io/isole-x/neon-rush/","host":"github","cat":"jeux","ico":"zap","niveaux":["1re","Tle"],"desc":"Révisions en swipes : quiz, cours et schémas animés à compléter.","depot":"isole-x","dossier":"neon-rush"},
 
