@@ -36,6 +36,7 @@
 
     {"id":"retour","nom":"Retour de séance","url":"https://mike8999.github.io/isole-x/retour-seance/","host":"github","cat":"classe","ico":"vote","niveaux":["2de","1re","Tle"],"desc":"Avis anonyme des élèves en fin de séance par QR code, résultats par cours dans Notion.","depot":"isole-x","dossier":"retour-seance"},
     {"id":"presence","nom":"Présence élèves","url":"https://friendly-fenglisu-e2a122.netlify.app/","host":"netlify","cat":"classe","ico":"check","niveaux":[],"desc":"Compteur d'élèves présents, installable sur téléphone.","netlify":"friendly-fenglisu-e2a122"},
+    {"id":"stock","nom":"Stock SII — composants et commandes","url":"https://mike8999.github.io/stock-sii/","host":"github","cat":"classe","ico":"gear","niveaux":[],"desc":"Stock du labo depuis Notion, alertes stock bas, commande ajoutée au fichier de commandes.","depot":"stock-sii"},
     {"id":"postes","nom":"Répartition des postes — So Caval","url":"https://planning-benevoles-tbho.netlify.app/","alt":"https://mike8999.github.io/isole-x/repartition-postes/","host":"netlify","cat":"classe","ico":"people","niveaux":[],"desc":"Planning des bénévoles : sécurité, buvette, logistique.","netlify":"planning-benevoles-tbho"},
 
     {"id":"impots","nom":"Simulateur impôt sur le revenu","url":"https://mike8999.github.io/impots/","host":"github","cat":"perso","ico":"coins","niveaux":[],"desc":"Calcul détaillé de l'impôt du foyer et du prélèvement à la source.","depot":"impots"},
