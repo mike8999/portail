@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-07T15:25+00:00",
+ "maj": "2026-12-08T15:35+00:00",
  "apps": {
   "moniteur": {
    "statut": 200,
@@ -145,6 +145,11 @@
    "statut": 200,
    "modif": null,
    "vu": "initial"
+  },
+  "stock": {
+   "statut": 200,
+   "modif": "2026-12-08",
+   "vu": "2026-12-08"
   },
   "postes": {
    "statut": 200,
