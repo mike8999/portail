@@ -23,7 +23,7 @@ COMPTE = "mike8999"
 IGNORE = {"arduino", "portail", "STI2D_BTS_BUT"}
 DOSSIERS_IGNORES = {"netlify", "node_modules", ".github", "scripts", "donnees", "captures", "icones", "assets"}
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
-SYNC = "https://script.google.com/macros/s/AKfycbzx8c-dSgQY9Zq0llKt_6DL9iBsSeobPk6TSed6bFC-gMx1GCPhCZfK_d2QBJC1WPEV/exec?action=portail"
+SYNC = "https://script.google.com/macros/s/AKfycbwGAxgrhb0gM4HHxwxxRPe9uEaeNtTPOaPCskcrtAyYcDBlY0KvrV2D5w5zsU2236IM/exec?action=portail"
 MAINTENANT = dt.datetime.now(dt.timezone.utc)
 AUJOURDHUI = MAINTENANT.date().isoformat()
 

@@ -562,7 +562,7 @@ $("#bReset").onclick = () => { if (confirm("Annuler les changements faits dans c
   Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[]}); save(); buildFilters(); render(); toast("Changements annulés"); } };
 
 /* ── Enregistrement en ligne (script apps-script/Code.gs du dépôt, propriété PIN) ── */
-const SYNC = "https://script.google.com/macros/s/AKfycbzx8c-dSgQY9Zq0llKt_6DL9iBsSeobPk6TSed6bFC-gMx1GCPhCZfK_d2QBJC1WPEV/exec";
+const SYNC = "https://script.google.com/macros/s/AKfycbwGAxgrhb0gM4HHxwxxRPe9uEaeNtTPOaPCskcrtAyYcDBlY0KvrV2D5w5zsU2236IM/exec";
 const KPIN = "portail-mike8999-pin";
 const lirePin = () => { try { return localStorage.getItem(KPIN) || ""; } catch { return ""; } };
 async function lireServeur(){
