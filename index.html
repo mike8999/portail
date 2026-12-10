@@ -561,7 +561,7 @@ $("#fImport").onchange = async e => {
 $("#bReset").onclick = () => { if (confirm("Annuler les changements faits dans ce navigateur ? (reglages.json publié et favoris conservés)")){
   Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[]}); save(); buildFilters(); render(); toast("Changements annulés"); } };
 
-/* ── Enregistrement en ligne (Apps Script du Stock SII, propriété PIN_PORTAIL) ── */
+/* ── Enregistrement en ligne (script apps-script/Code.gs du dépôt, propriété PIN) ── */
 const SYNC = "https://script.google.com/macros/s/AKfycbzx8c-dSgQY9Zq0llKt_6DL9iBsSeobPk6TSed6bFC-gMx1GCPhCZfK_d2QBJC1WPEV/exec";
 const KPIN = "portail-mike8999-pin";
 const lirePin = () => { try { return localStorage.getItem(KPIN) || ""; } catch { return ""; } };
