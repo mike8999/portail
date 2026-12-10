@@ -1,9 +1,9 @@
 {
- "maj": "2026-12-09T17:57+00:00",
+ "maj": "2026-12-10T19:43+00:00",
  "apps": {
   "moniteur": {
    "statut": 200,
-   "modif": "2026-11-27",
+   "modif": "2026-12-09",
    "vu": "initial"
   },
   "can": {
@@ -13,7 +13,7 @@
   },
   "qcm-can": {
    "statut": 200,
-   "modif": "2026-12-04",
+   "modif": "2026-12-09",
    "vu": "2026-12-05"
   },
   "subnet": {
@@ -26,11 +26,6 @@
    "modif": "2026-03-12",
    "vu": "initial"
   },
-  "workshop": {
-   "statut": 200,
-   "modif": null,
-   "vu": "initial"
-  },
   "ombrage": {
    "statut": 200,
    "modif": "2026-04-30",
@@ -38,12 +33,12 @@
   },
   "dephasage": {
    "statut": 200,
-   "modif": "2026-12-01",
+   "modif": "2026-12-09",
    "vu": "2026-12-01"
   },
   "fresnel-bd": {
    "statut": 200,
-   "modif": "2026-12-01",
+   "modif": "2026-12-09",
    "vu": "2026-12-01"
   },
   "chute": {
@@ -78,27 +73,27 @@
   },
   "jungle": {
    "statut": 200,
-   "modif": "2026-12-06",
+   "modif": "2026-12-09",
    "vu": "initial"
   },
   "arrondis": {
    "statut": 200,
-   "modif": "2026-12-01",
+   "modif": "2026-12-09",
    "vu": "2026-12-01"
   },
   "atelier": {
    "statut": 200,
-   "modif": "2026-11-27",
+   "modif": "2026-12-09",
    "vu": "initial"
   },
   "neon": {
    "statut": 200,
-   "modif": "2026-11-25",
+   "modif": "2026-12-09",
    "vu": "initial"
   },
   "ix-qcm": {
    "statut": 200,
-   "modif": "2026-12-04",
+   "modif": "2026-12-09",
    "vu": "2026-12-04"
   },
   "evalproj": {
@@ -138,22 +133,17 @@
   },
   "retour": {
    "statut": 200,
-   "modif": "2026-11-27",
+   "modif": "2026-12-09",
    "vu": "2026-11-27"
-  },
-  "presence": {
-   "statut": 200,
-   "modif": null,
-   "vu": "initial"
   },
   "stock": {
    "statut": 200,
-   "modif": "2026-12-08",
+   "modif": "2026-12-10",
    "vu": "2026-12-08"
   },
   "postes": {
    "statut": 200,
-   "modif": null,
+   "modif": "2026-12-09",
    "vu": "initial"
   },
   "impots": {
@@ -166,15 +156,20 @@
    "modif": "2026-05-02",
    "vu": "initial"
   },
+  "gh-papiers-cadeaux": {
+   "statut": 200,
+   "modif": null,
+   "vu": "2026-12-10"
+  },
+  "ix-repartition-postes-presentation": {
+   "statut": 200,
+   "modif": null,
+   "vu": "2026-11-27"
+  },
   "ix-ilots": {
    "statut": 200,
    "modif": "2026-11-30",
    "vu": "2026-11-30"
-  },
-  "ix-repartition-postes-presentation": {
-   "statut": 200,
-   "modif": "2026-11-27",
-   "vu": "2026-11-27"
   }
  },
  "trouvees": [
@@ -186,15 +181,6 @@
    "host": "github",
    "depot": "isole-x",
    "dossier": "ilots"
-  },
-  {
-   "id": "ix-repartition-postes-presentation",
-   "nom": "Repartition postes presentation",
-   "desc": "",
-   "url": "https://mike8999.github.io/isole-x/repartition-postes-presentation/",
-   "host": "github",
-   "depot": "isole-x",
-   "dossier": "repartition-postes-presentation"
   }
  ]
 }
