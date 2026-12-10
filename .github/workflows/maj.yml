@@ -28,7 +28,6 @@ jobs:
       - name: Vérifier les applis, repérer les nouvelles, captures
         env:
           GH_TOKEN: ${{ github.token }}
-          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
         run: python scripts/maj.py ${{ inputs.captures && '--captures' || '' }}
       - name: Enregistrer
         run: |

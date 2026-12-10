@@ -1,6 +1,6 @@
 # Portail — mes applications
 
-Toutes mes applications **GitHub Pages** et **Netlify** en plaques carrées, rangées par catégorie.
+Toutes mes applications **GitHub Pages** en plaques carrées, rangées par catégorie.
 Adresse : https://mike8999.github.io/portail/ · page élèves : https://mike8999.github.io/portail/eleves/
 
 ## Fichiers
@@ -19,13 +19,10 @@ Adresse : https://mike8999.github.io/portail/ · page élèves : https://mike899
 - Recherche (`/`), filtres à cocher : catégorie, niveau, hébergeur ; favoris (étoile)
 - Badges **Nouveau** (30 jours), **Mis à jour** (14 jours), **Hors ligne** (l'appli ne répond plus)
 - Bouton mode d'emploi si un lien est renseigné ; QR code plein écran pour projeter (`P` pour le portail)
-- Mode édition (`E`) : ajouter, modifier, masquer, classer les nouveautés ; **Exporter** → remplacer `reglages.json`
+- Mode professeur (`E`) : ajouter, modifier, masquer, **glisser une plaque vers une autre rubrique** ; chaque changement est enregistré en ligne (Apps Script du Stock SII, propriété `PIN_PORTAIL`) et vaut sur tous les appareils et la page élèves. **Exporter** = sauvegarde ; `reglages.json` sert de secours
 - Boîte à idées vers la base Notion ; thème clair/sombre (`T`) ; installable (bouton « Installer »)
 
 ## Tâche automatique
 Chaque jour vers 5 h : vérification des applis, dates, repérage des nouveaux dépôts publiés et des dossiers d'isole-x.
 Captures refaites le lundi (ou quand il en manque). Lancement manuel : onglet **Actions → Mise à jour du portail → Run workflow**.
-Pour repérer aussi les sites Netlify : créer un jeton (Netlify → User settings → Applications → Personal access tokens)
-et l'ajouter dans **Settings → Secrets and variables → Actions** sous le nom `NETLIFY_TOKEN`.
-
 Anciennes versions du portail conservées dans des dossiers `v1`, `v2`…

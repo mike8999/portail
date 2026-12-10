@@ -1,12 +1,13 @@
 """Mise à jour automatique du portail (lancée chaque jour par GitHub Actions).
 
 - vérifie que chaque appli répond (pastille « Hors ligne » sinon)
-- lit la date de dernière modification (GitHub, Netlify)
-- repère les nouvelles applis : dépôts GitHub publiés, dossiers d'isole-x, sites Netlify
+- lit la date de dernière modification (GitHub)
+- repère les nouvelles applis : dépôts GitHub publiés, dossiers d'isole-x
 - refait les captures d'écran le lundi, ou quand une capture manque (option --captures pour forcer)
 
 Résultat : donnees/auto.json et captures/<id>.jpg
-Variables : GH_TOKEN (fourni par GitHub), NETLIFY_TOKEN (facultatif, secret du dépôt)
+Variables : GH_TOKEN (fourni par GitHub)
+Réglages : ceux enregistrés en ligne par le mode professeur (Apps Script), reglages.json en secours
 """
 import datetime as dt
 import json
@@ -22,7 +23,7 @@ COMPTE = "mike8999"
 IGNORE = {"arduino", "portail", "STI2D_BTS_BUT"}
 DOSSIERS_IGNORES = {"netlify", "node_modules", ".github", "scripts", "donnees", "captures", "icones", "assets"}
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
-NETLIFY_TOKEN = os.environ.get("NETLIFY_TOKEN", "")
+SYNC = "https://script.google.com/macros/s/AKfycbzx8c-dSgQY9Zq0llKt_6DL9iBsSeobPk6TSed6bFC-gMx1GCPhCZfK_d2QBJC1WPEV/exec?action=portail"
 MAINTENANT = dt.datetime.now(dt.timezone.utc)
 AUJOURDHUI = MAINTENANT.date().isoformat()
 
@@ -75,10 +76,13 @@ def main():
     forcer_captures = "--captures" in sys.argv
     apps = lire("apps.json", {"apps": []})["apps"]
     reg = lire("reglages.json", {})
+    en_ligne = api(SYNC) or {}
+    if en_ligne.get("ok") and (en_ligne.get("reglages") or {}).get("date"):
+        reg = en_ligne["reglages"]
     avant = lire("donnees/auto.json", None)
     vus_avant = {k: v.get("vu") for k, v in ((avant or {}).get("apps") or {}).items()}
 
-    liste = [dict(a) for a in apps] + [dict(a, host="netlify" if "netlify.app" in a["url"] else "github") for a in reg.get("ajouts", [])]
+    liste = [dict(a) for a in apps] + [dict(a, host="github") for a in reg.get("ajouts", [])]
     connues = {cle(u) for a in liste for u in (a.get("url"), a.get("alt")) if u}
 
     # ── Dépôts GitHub publiés ──
@@ -110,25 +114,13 @@ def main():
         if any(s.get("name") == "index.html" for s in sous):
             trouvees.append({"id": "ix-" + n, "nom": joli(n), "desc": "", "url": url, "host": "github", "depot": "isole-x", "dossier": n})
 
-    # ── Sites Netlify (seulement si le secret NETLIFY_TOKEN est configuré) ──
-    sites = {}
-    if NETLIFY_TOKEN:
-        print("Netlify…")
-        for s in api("https://api.netlify.com/api/v1/sites?per_page=100&filter=all", NETLIFY_TOKEN) or []:
-            sites[s["name"]] = s
-            url = (s.get("ssl_url") or s.get("url") or "").replace("http:", "https:")
-            if url and cle(url) not in connues:
-                trouvees.append({"id": "nl-" + s["name"], "nom": joli(s["name"]), "desc": "", "url": url + ("" if url.endswith("/") else "/"), "host": "netlify", "netlify": s["name"]})
-
     # ── Statut et date de modification ──
     print("Vérification des applis…")
     etat = {}
     for a in liste + trouvees:
         st = statut(a["url"])
         modif = None
-        if a.get("netlify") and a["netlify"] in sites:
-            modif = (sites[a["netlify"]].get("published_deploy") or {}).get("published_at") or sites[a["netlify"]].get("updated_at")
-        elif a.get("depot") and a.get("dossier"):
+        if a.get("depot") and a.get("dossier"):
             c = api(f"https://api.github.com/repos/{COMPTE}/{a['depot']}/commits?path={a['dossier']}&per_page=1", GH_TOKEN)
             if c:
                 modif = c[0]["commit"]["committer"]["date"]
