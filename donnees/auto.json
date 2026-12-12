@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-11T20:56+00:00",
+ "maj": "2026-12-12T19:41+00:00",
  "apps": {
   "moniteur": {
    "statut": 200,
@@ -166,6 +166,11 @@
    "modif": null,
    "vu": "2026-11-27"
   },
+  "gh-lexique": {
+   "statut": 200,
+   "modif": null,
+   "vu": "2026-12-12"
+  },
   "ix-ilots": {
    "statut": 200,
    "modif": "2026-11-30",
@@ -173,6 +178,13 @@
   }
  },
  "trouvees": [
+  {
+   "id": "gh-lexique",
+   "nom": "Lexique",
+   "desc": "",
+   "url": "https://mike8999.github.io/lexique/",
+   "host": "github"
+  },
   {
    "id": "ix-ilots",
    "nom": "Ilots",
