@@ -16,6 +16,7 @@
     {"id":"gymelec","nom":"Mesure de puissance micro:bit & Grove","url":"https://mike8999.github.io/Projet_gymelec/","host":"github","cat":"ee","ico":"gauge","niveaux":["1re"],"desc":"Guide pas à pas pour mesurer puissance et énergie consommée avec micro:bit et Vittascience.","depot":"Projet_gymelec"},
     {"id":"piles","nom":"Tri de piles usagées","url":"https://mike8999.github.io/Mesure-de-tension-de-pile-1v5/","host":"github","cat":"ee","ico":"battery","niveaux":["2de"],"desc":"Mesure la tension des piles 1,5 V et trace l'histogramme de la classe en direct.","depot":"Mesure-de-tension-de-pile-1v5"},
 
+    {"id":"pneumatique","nom":"Simulateur pneumatique","url":"https://mike8999.github.io/simulateur_pneumatique/","host":"github","cat":"itec","ico":"gauge","niveaux":["1re","Tle"],"desc":"Pneumatique et électropneumatique : vérins, distributeurs, schéma à contacts, chronogramme ; 6 exercices vérifiés automatiquement.","depot":"simulateur_pneumatique"},
     {"id":"motored","nom":"Motoréducteur DC — TP SI","url":"https://mike8999.github.io/S-QUENCE-4-TP-Motor-ducteur/","host":"github","cat":"itec","ico":"gear","niveaux":["1re","Tle"],"desc":"Moteur DC et réducteur : tension, couple, vitesse et rendement.","depot":"S-QUENCE-4-TP-Motor-ducteur"},
 
     {"id":"isolex","nom":"Isole x !","url":"https://mike8999.github.io/isole-x/","host":"github","cat":"jeux","ico":"x","niveaux":["2de","1re","Tle"],"desc":"Jeu de cartes : isoler l'inconnue d'une équation, comme une boîte magique.","depot":"isole-x","dossier":"index.html"},
