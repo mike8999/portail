@@ -1,6 +1,6 @@
 // Portail hors ligne : pages et données toujours redemandées au réseau d'abord,
 // images et bibliothèques servies depuis le cache puis rafraîchies en arrière-plan.
-const CACHE = "portail-v2";
+const CACHE = "portail-v3";
 const BASE = ["./", "index.html", "apps.json", "reglages.json", "donnees/auto.json", "manifest.webmanifest", "icones/icone-192.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {})); self.skipWaiting(); });

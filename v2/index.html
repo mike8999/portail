@@ -97,13 +97,10 @@ main{max-width:1240px;margin:0 auto;padding:6px 24px 50px}
   background-image:linear-gradient(color-mix(in srgb,var(--k) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--k) 9%,transparent) 1px,transparent 1px);background-size:14px 14px}
 .pic>svg{width:46%;height:46%;transition:transform .25s}
 .tile:hover .pic>svg{transform:scale(1.08) rotate(-3deg)}
-.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .35s}
-.tile:hover .shot{transform:scale(1.04)}
-.tile.ko .shot{filter:grayscale(1);opacity:.45}
-.mini{display:inline-grid;vertical-align:-3px;width:16px;height:16px;margin-right:5px;color:var(--k)}
-.mini svg{width:16px;height:16px}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .25s}
 .desc{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 7px;font-size:12px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(10,14,12,.88) 45%);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 @media (hover:hover){
+  .tile:hover .shot,.tile:focus-within .shot{opacity:1}
   .tile:hover .desc,.tile:focus-within .desc{opacity:1;transform:none}
 }
 .txt{padding:9px 11px 10px;border-top:2px solid var(--k)}
@@ -138,20 +135,6 @@ main{max-width:1240px;margin:0 auto;padding:6px 24px 50px}
 body.edition .edit-bar{display:flex}
 body.edition .tile{cursor:grab}
 body.edition .tile.glisse{opacity:.4}
-.sec h2 .rub{display:none;margin-left:auto;gap:4px}
-body.edition .sec h2 .rub{display:flex}
-.sec h2 .rub button{width:28px;height:28px;border-radius:5px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--text)}
-.sec h2 .rub button:hover{border-color:var(--text)}
-.sec h2 .rub svg{width:14px;height:14px}
-.newrub{display:none;margin-top:26px;width:100%;padding:16px;border:2px dashed var(--line2);border-radius:var(--r);background:transparent;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--text2);align-items:center;justify-content:center;gap:8px}
-.newrub svg{width:22px;height:22px}
-.newrub:hover{border-color:var(--text);color:var(--text)}
-body.edition .newrub{display:flex}
-.couleurs{display:flex;flex-wrap:wrap;gap:8px}
-.couleurs label{cursor:pointer}
-.couleurs input{appearance:none;width:30px;height:30px;border-radius:6px;background:var(--k);margin:0;cursor:pointer;border:3px solid transparent;outline:1px solid var(--line2)}
-.couleurs input:checked{border-color:var(--surface);outline:2px solid var(--text)}
-.essai{background:#e0a100;color:#111;text-align:center;font-size:13px;padding:6px 12px;font-weight:500}
 .sec.cible .grid{outline:2px dashed var(--focus);outline-offset:6px;border-radius:var(--r)}
 body.edition .acts,body.edition .meta .niv{display:none}
 .edit-bar button{width:28px;height:28px;border-radius:5px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;display:grid;place-items:center}
@@ -282,19 +265,6 @@ dialog.proj[open]{display:flex;flex-direction:column;align-items:center;justify-
   </form>
 </dialog>
 
-<!-- Fenêtre : rubrique -->
-<dialog id="dRub">
-  <form method="dialog" id="formRub">
-    <div class="dlg-h"><h3 id="dRubT">Nouvelle rubrique</h3><button class="x" value="cancel" formnovalidate aria-label="Fermer">×</button></div>
-    <div class="dlg-b">
-      <label class="f">Nom de la rubrique<input type="text" id="rNom" required maxlength="50" placeholder="Ex. : Projets de Terminale"></label>
-      <div class="f">Couleur<div class="couleurs" id="rCoul"></div></div>
-      <label class="chk solo"><input type="checkbox" id="rEleve">Visible sur la page élèves</label>
-    </div>
-    <div class="dlg-f"><button class="btn" value="cancel" formnovalidate>Annuler</button><button class="btn pri" value="ok">Enregistrer</button></div>
-  </form>
-</dialog>
-
 <!-- Fenêtre : boîte à idées -->
 <dialog id="dIdee">
   <div class="dlg-h"><h3>Boîte à idées</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -325,7 +295,7 @@ dialog.proj[open]{display:flex;flex-direction:column;align-items:center;justify-
    reglages.json ; l'état automatique (pannes, dates, applis trouvées)
    dans donnees/auto.json, rempli chaque jour par la tâche GitHub.
    ===================================================================== */
-const CATS_BASE = [
+const CATS = [
   {id:"sin",    nom:"SIN — numérique & réseaux"},
   {id:"ee",     nom:"EE — énergie"},
   {id:"itec",   nom:"ITEC — mécanique"},
@@ -336,12 +306,6 @@ const CATS_BASE = [
   {id:"perso",  nom:"Outils perso"},
   {id:"neuf",   nom:"Nouveautés détectées"},
 ];
-const COULEURS = ["#2463a6","#0e7490","#0f766e","#15803d","#4d7c0f","#a16207","#c2410c","#b91c1c","#b4235a","#9333ea","#7c3aed","#4338ca","#57534e","#334155"];
-/* Rubriques créées en mode professeur : {id, nom, couleur, eleves}, enregistrées avec les autres réglages */
-const rubriques = () => S.rubriques || BASE.rubriques || [];
-const toutesCats = () => CATS_BASE.filter(c => c.id!=="neuf").concat(rubriques(), CATS_BASE.filter(c => c.id==="neuf"));
-const catOf = id => toutesCats().find(c => c.id===id) || {id, nom:id};
-const couleur = id => (rubriques().find(r => r.id===id)||{}).couleur || `var(--c-${id})`;
 const NIVEAUX = [["College","Collège"],["2de","2de"],["1re","1re"],["Tle","Tle"],["BTS","BTS"]];
 const CATS_ELEVES = ["sin","ee","itec","jeux","fab"];      // visibles par défaut sur la page élèves
 const IGNORE = ["arduino","portail","STI2D_BTS_BUT"];        // dépôts à ne jamais proposer
@@ -396,14 +360,13 @@ const ICO_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
    DONNÉES ET ÉTAT LOCAL
    ===================================================================== */
 const ELEVES = new URLSearchParams(location.search).has("eleves");
-const ESSAI = /\/essai\//.test(location.pathname);   // version d'essai : rien n'est envoyé en ligne
-const KEY = "portail-mike8999" + (ELEVES ? "-eleves" : "") + (ESSAI ? "-essai" : "");
+const KEY = "portail-mike8999" + (ELEVES ? "-eleves" : "");
 let APPS = [];                                        // apps.json
-let BASE = {edits:{}, ajouts:[], masques:[], rubriques:[]};         // reglages.json
+let BASE = {edits:{}, ajouts:[], masques:[]};         // reglages.json
 let AUTO = {apps:{}, trouvees:[]};                    // donnees/auto.json
 let DETECT = [];                                      // repérées en direct depuis le navigateur
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-let S = Object.assign({fav:[], cats:null, niv:null, edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, catsConnues:null, theme:null}, load());
+let S = Object.assign({fav:[], cats:null, niv:null, edits:{}, ajouts:[], masques:[], affiches:[], theme:null}, load());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let edition = false;
 const SANS_CAPTURE = new Set();   // captures absentes : on ne les redemande pas
@@ -417,7 +380,7 @@ const urlCle = u => String(u||"").toLowerCase().replace(/^http:/, "https:").repl
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),2600); }
 
 const estMasque = id => S.masques.includes(id) || (BASE.masques.includes(id) && !S.affiches.includes(id));
-const eleveOf = a => a.eleve !== undefined ? a.eleve : (CATS_ELEVES.includes(a.cat) || rubriques().some(r => r.id===a.cat && r.eleves));
+const eleveOf = a => a.eleve !== undefined ? a.eleve : CATS_ELEVES.includes(a.cat);
 const statut = a => (AUTO.apps||{})[a.id] || {};
 
 function trouvees(){
@@ -437,8 +400,6 @@ function allApps(){
   const l = APPS.map(ed)
     .concat(ajouts.map(a => ({...ed(a), host:hostOf(a.url), perso:true})))
     .concat(trouvees().map(ed));
-  const ok = new Set(toutesCats().map(c => c.id));
-  l.forEach(a => { if (!ok.has(a.cat)) a.cat = "perso"; });          // rubrique supprimée → Outils perso
   return ELEVES ? l.filter(a => a.cat!=="neuf" && eleveOf(a) && !estMasque(a.id)) : l;
 }
 
@@ -447,14 +408,12 @@ function allApps(){
    ===================================================================== */
 function buildFilters(){
   const apps = allApps(), present = new Set(apps.map(a => a.cat));
-  const tc = toutesCats(), cats = tc.filter(c => present.has(c.id) || (!ELEVES && c.id!=="neuf"));
+  const cats = CATS.filter(c => present.has(c.id) || (!ELEVES && c.id!=="neuf"));
   const nivs = NIVEAUX.filter(([v]) => apps.some(a => (a.niveaux||[]).includes(v)));
-  if (!S.cats) S.cats = tc.map(c=>c.id);
-  if (!S.catsConnues) S.catsConnues = CATS_BASE.map(c=>c.id);
-  for (const c of tc) if (!S.catsConnues.includes(c.id)){ S.catsConnues.push(c.id); if (!S.cats.includes(c.id)) S.cats.push(c.id); }   // nouvelle rubrique : cochée
+  if (!S.cats) S.cats = CATS.map(c=>c.id);
   if (!S.niv) S.niv = NIVEAUX.map(n=>n[0]);
   $("#fCat").innerHTML = '<span>Catégories</span>' + cats.map(c =>
-    `<label class="chk" style="--k:${couleur(c.id)}"><input type="checkbox" value="${c.id}" ${S.cats.includes(c.id)?"checked":""}><i></i>${esc(c.nom.split(" — ")[0])}</label>`).join("");
+    `<label class="chk" style="--k:var(--c-${c.id})"><input type="checkbox" value="${c.id}" ${S.cats.includes(c.id)?"checked":""}><i></i>${esc(c.nom.split(" — ")[0])}</label>`).join("");
   $("#fNiv").innerHTML = nivs.length ? '<span>Niveau</span>' + nivs.map(([v,l]) =>
     `<label class="chk"><input type="checkbox" value="${v}" ${S.niv.includes(v)?"checked":""}>${l}</label>`).join("") : "";
   const lire = (sel, cle) => $(sel).onchange = () => { S[cle] = [...$(sel).querySelectorAll("input:checked")].map(i=>i.value); save(); render(); };
@@ -471,7 +430,7 @@ function tile(a){
   const maj = !nouveau && st.modif && jours(st.modif) <= JOURS_MAJ;
   const niv = (a.niveaux||[]).map(v => (NIVEAUX.find(n=>n[0]===v)||[v,v])[1]).join(" · ");
   const alt = a.alt ? ` (aussi sur ${HOSTS[hostOf(a.alt)]})` : "";
-  return `<div class="tile${masque?" masque":""}${panne?" ko":""}" style="--k:${couleur(a.cat)}" data-id="${esc(a.id)}"${edition?' draggable="true"':""}>
+  return `<div class="tile${masque?" masque":""}${panne?" ko":""}" style="--k:var(--c-${a.cat})" data-id="${esc(a.id)}"${edition?' draggable="true"':""}>
     <a class="lien"${edition?' draggable="false"':""} href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.nom)}${a.desc?" — "+esc(a.desc):""}${alt}" aria-label="Ouvrir ${esc(a.nom)}"></a>
     <div class="badges">${panne?`<span class="badge panne">Hors ligne</span>`:""}${nouveau?`<span class="badge nouveau">Nouveau</span>`:""}${maj?`<span class="badge maj">Mis à jour</span>`:""}</div>
     <div class="acts">
@@ -485,7 +444,7 @@ function tile(a){
       ${a.perso?`<button type="button" data-del aria-label="Supprimer">${ICO_POUB}</button>`:""}
     </div>
     <div class="pic">${svg(a.ico)}${SANS_CAPTURE.has(a.id)?"":`<img class="shot" src="captures/${esc(a.id)}.jpg" alt="" loading="lazy" data-id="${esc(a.id)}" onerror="SANS_CAPTURE.add(this.dataset.id);this.remove()">`}${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}</div>
-    <div class="txt"><div class="nom"><span class="mini">${svg(a.ico,2.2)}</span>${esc(a.nom)}</div>
+    <div class="txt"><div class="nom">${esc(a.nom)}</div>
       <div class="meta"><span class="host">${HOST_ICO[a.host]||""}${HOSTS[a.host]||""}${a.alt?" +":""}</span><span class="niv">${esc(niv)}</span></div></div>
   </div>`;
 }
@@ -497,17 +456,16 @@ function render(){
     (edition || !estMasque(a.id)) &&
     S.cats.includes(a.cat) &&
     (!(a.niveaux||[]).length || a.niveaux.some(v => S.niv.includes(v))) &&
-    (!q || norm([a.nom, a.desc, a.url, (a.niveaux||[]).join(" "), catOf(a.cat).nom].join(" ")).includes(q)));
+    (!q || norm([a.nom, a.desc, a.url, (a.niveaux||[]).join(" "), (CATS.find(c=>c.id===a.cat)||{}).nom].join(" ")).includes(q)));
 
   let html = "";
   const favs = vis.filter(a => S.fav.includes(a.id));
   if (favs.length && !edition) html += `<section class="sec"><h2 style="--k:#e0a100"><i></i>Favoris<small>${favs.length}</small></h2><div class="grid">${favs.map(tile).join("")}</div></section>`;
-  for (const c of toutesCats()){
+  for (const c of CATS){
     const l = vis.filter(a => a.cat===c.id);
     if (!l.length && !(edition && S.cats.includes(c.id) && c.id!=="neuf")) continue;
-    html += `<section class="sec" data-cat="${c.id}"><h2 style="--k:${couleur(c.id)}"><i></i>${esc(c.nom)}<small>${l.length}</small>${rubriques().some(r=>r.id===c.id)?`<span class="rub"><button type="button" data-rub-edit="${c.id}" aria-label="Modifier la rubrique" title="Renommer, changer la couleur">${svg("doc",2)}</button><button type="button" data-rub-del="${c.id}" aria-label="Supprimer la rubrique" title="Supprimer la rubrique">${ICO_POUB}</button></span>`:""}</h2><div class="grid">${l.map(tile).join("")}${c.id!=="neuf"?`<button class="add" type="button" data-add="${c.id}">${ICO_PLUS}Ajouter</button>`:""}</div></section>`;
+    html += `<section class="sec" data-cat="${c.id}"><h2 style="--k:var(--c-${c.id})"><i></i>${esc(c.nom)}<small>${l.length}</small></h2><div class="grid">${l.map(tile).join("")}${c.id!=="neuf"?`<button class="add" type="button" data-add="${c.id}">${ICO_PLUS}Ajouter</button>`:""}</div></section>`;
   }
-  if (edition && !ELEVES) html += `<button class="newrub" type="button" data-rub-new>${ICO_PLUS}Nouvelle rubrique</button>`;
   $("#main").innerHTML = html;
   $("#vide").hidden = !!vis.length || edition || !APPS.length;
 
@@ -523,8 +481,6 @@ function render(){
 $("#main").addEventListener("click", e => {
   const add = e.target.closest("[data-add]");
   if (add){ openApp(null, add.dataset.add); return; }
-  const rb = e.target.closest("[data-rub-new],[data-rub-edit],[data-rub-del]");
-  if (rb){ if (rb.dataset.rubDel) supprRub(rb.dataset.rubDel); else openRub(rb.dataset.rubEdit || null); return; }
   const t = e.target.closest(".tile"); if (!t) return;
   const id = t.dataset.id, a = allApps().find(x=>x.id===id);
   if (e.target.closest(".lien")){ if (edition){ e.preventDefault(); openApp(id); } return; }
@@ -552,10 +508,10 @@ function openApp(id, cat){
   $("#dAppT").textContent = id ? "Modifier l'application" : "Ajouter une application";
   $("#aNom").value = a.nom||""; $("#aUrl").value = a.url||""; $("#aDesc").value = a.desc||""; $("#aDoc").value = a.doc||"";
   $("#aNiv").innerHTML = NIVEAUX.map(([v,l]) => `<label class="chk"><input type="checkbox" value="${v}" ${(a.niveaux||[]).includes(v)?"checked":""}>${l}</label>`).join("");
-  $("#aCat").innerHTML = toutesCats().filter(c=>c.id!=="neuf").map(c => `<label class="chk" style="--k:${couleur(c.id)}"><input type="radio" name="acat" value="${c.id}" ${c.id===a.cat?"checked":""}><i></i>${esc(c.nom.split(" — ")[0])}</label>`).join("");
+  $("#aCat").innerHTML = CATS.filter(c=>c.id!=="neuf").map(c => `<label class="chk" style="--k:var(--c-${c.id})"><input type="radio" name="acat" value="${c.id}" ${c.id===a.cat?"checked":""}><i></i>${esc(c.nom.split(" — ")[0])}</label>`).join("");
   $("#aIco").innerHTML = Object.keys(I).filter(k=>k!=="book").map(k => `<label title="${k}"><input type="radio" name="aico" value="${k}" ${k===a.ico?"checked":""}><span>${svg(k)}</span></label>`).join("");
   const ce = $("#aEleve"); ce.checked = eleveOf(a); delete ce.dataset.touched; ce.onchange = () => ce.dataset.touched = 1;
-  $("#aCat").onchange = e => { if (!ce.dataset.touched) ce.checked = eleveOf({cat:e.target.value}); };
+  $("#aCat").onchange = e => { if (!ce.dataset.touched) ce.checked = CATS_ELEVES.includes(e.target.value); };
   $("#dApp").showModal();
 }
 $("#formApp").addEventListener("submit", e => {
@@ -572,7 +528,7 @@ $("#formApp").addEventListener("submit", e => {
 
 /* ── Mode édition, export / import ── */
 function setEdition(on){
-  if (on && !ESSAI && !lirePin()){
+  if (on && !lirePin()){
     const pin = (prompt("Code professeur :") || "").trim(); if (!pin) return;
     try { localStorage.setItem(KPIN, pin); } catch {}
   }
@@ -588,7 +544,7 @@ function fusion(){
   for (const a of trouvees()){ const e = edits[a.id];                 // nouveautés classées → applis à part entière
     if (e && e.cat && e.cat!=="neuf"){ ajouts.push({id:a.id, url:a.url, ico:a.ico, ...e}); delete edits[a.id]; } }
   const masques = [...new Set(BASE.masques.filter(id => !S.affiches.includes(id)).concat(S.masques))];
-  return {version:1, date:new Date().toISOString().slice(0,10), edits, ajouts, masques, rubriques:rubriques()};
+  return {version:1, date:new Date().toISOString().slice(0,10), edits, ajouts, masques};
 }
 $("#bExport").onclick = () => {
   const data = fusion();
@@ -599,12 +555,12 @@ $("#bImport").onclick = () => $("#fImport").click();
 $("#fImport").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text());
-    ["edits","ajouts","masques","rubriques"].forEach(k => { if (d[k]) S[k] = d[k]; }); save(); buildFilters(); render(); toast("Réglages importés"); publier(); }
+    ["edits","ajouts","masques"].forEach(k => { if (d[k]) S[k] = d[k]; }); save(); buildFilters(); render(); toast("Réglages importés"); publier(); }
   catch { toast("Fichier illisible"); }
   e.target.value = "";
 };
 $("#bReset").onclick = () => { if (confirm("Annuler les changements faits dans ce navigateur ? (reglages.json publié et favoris conservés)")){
-  Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null}); save(); buildFilters(); render(); toast("Changements annulés"); } };
+  Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[]}); save(); buildFilters(); render(); toast("Changements annulés"); } };
 
 /* ── Enregistrement en ligne (script apps-script/Code.gs du dépôt, propriété PIN) ── */
 const SYNC = "https://script.google.com/macros/s/AKfycbwGAxgrhb0gM4HHxwxxRPe9uEaeNtTPOaPCskcrtAyYcDBlY0KvrV2D5w5zsU2236IM/exec";
@@ -614,11 +570,10 @@ async function lireServeur(){
   try { const r = await fetch(SYNC + "?action=portail", {cache:"no-store"}); const j = await r.json();
     return j.ok && j.reglages ? j.reglages : null; } catch { return null; }
 }
-function enAttente(){ return Object.keys(S.edits).length + S.ajouts.length + S.masques.length + S.affiches.length + (S.rubriques ? 1 : 0); }
+function enAttente(){ return Object.keys(S.edits).length + S.ajouts.length + S.masques.length + S.affiches.length; }
 function infoSync(t){ const e = $("#syncInfo"); if (e) e.textContent = t || (enAttente() ? "⚠ " + enAttente() + " changement(s) pas encore enregistré(s) en ligne." : ""); }
-async function publier(){
+async function publier(){ toast("Ancienne version (v2) : enregistrement en ligne désactivé"); return;
   if (ELEVES || !enAttente()) { infoSync(); return; }
-  if (ESSAI){ infoSync("Version d'essai : les changements restent dans ce navigateur, rien n'est envoyé en ligne."); return; }
   let pin = lirePin();
   if (!pin){ pin = (prompt("Code professeur (pour enregistrer en ligne) :") || "").trim(); if (!pin){ infoSync(); return; } }
   const data = fusion();
@@ -631,8 +586,8 @@ async function publier(){
       infoSync(); return;
     }
     try { localStorage.setItem(KPIN, pin); } catch {}
-    BASE = {edits:data.edits, ajouts:data.ajouts, masques:data.masques, rubriques:data.rubriques};
-    Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null}); save(); buildFilters(); render();
+    BASE = {edits:data.edits, ajouts:data.ajouts, masques:data.masques};
+    Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[]}); save(); buildFilters(); render();
     toast("Enregistré partout"); infoSync();
   } catch { toast("Hors ligne : changement gardé dans ce navigateur"); infoSync(); }
 }
@@ -643,7 +598,7 @@ function deplacer(id, cat){
   if (S.ajouts.some(x => x.id === id)) S.ajouts = S.ajouts.map(x => x.id === id ? {...x, cat} : x);
   else S.edits[id] = {...(S.edits[id]||{}), cat};
   save(); buildFilters(); render();
-  toast(a.nom + " → " + catOf(cat).nom);
+  toast(a.nom + " → " + (CATS.find(c => c.id === cat)||{}).nom);
   publier();
 }
 let glisseId = null;
@@ -660,40 +615,6 @@ $("#main").addEventListener("drop", e => {
   const sec = e.target.closest(".sec[data-cat]"); if (!glisseId || !sec || sec.dataset.cat === "neuf") return;
   e.preventDefault(); const id = glisseId; glisseId = null; deplacer(id, sec.dataset.cat);
 });
-
-/* ── Rubriques créées en mode professeur ── */
-let rubId = null;
-function openRub(id){
-  rubId = id; const r = id ? rubriques().find(x => x.id===id) : {nom:"", couleur:COULEURS[(rubriques().length*5+1) % COULEURS.length], eleves:false};
-  $("#dRubT").textContent = id ? "Modifier la rubrique" : "Nouvelle rubrique";
-  $("#rNom").value = r.nom; $("#rEleve").checked = !!r.eleves;
-  $("#rCoul").innerHTML = COULEURS.map(c => `<label style="--k:${c}"><input type="radio" name="rcoul" value="${c}" ${c===r.couleur?"checked":""} aria-label="Couleur ${c}"></label>`).join("");
-  $("#dRub").showModal(); setTimeout(() => $("#rNom").focus(), 50);
-}
-$("#dRub").addEventListener("close", () => {
-  if ($("#dRub").returnValue !== "ok") return;
-  const nom = $("#rNom").value.trim(); if (!nom) return;
-  const coul = (document.querySelector("input[name=rcoul]:checked")||{}).value || COULEURS[0];
-  const l = rubriques().map(r => ({...r}));
-  if (rubId){ const r = l.find(x => x.id===rubId); Object.assign(r, {nom, couleur:coul, eleves:$("#rEleve").checked}); }
-  else {
-    let id = "r-" + norm(nom).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "r-rubrique";
-    const pris = new Set(toutesCats().map(c => c.id)); let k = 2, base = id; while (pris.has(id)) id = base + "-" + (k++);
-    l.push({id, nom, couleur:coul, eleves:$("#rEleve").checked});
-  }
-  S.rubriques = l; save(); buildFilters(); render(); toast(rubId ? "Rubrique modifiée" : "Rubrique « " + nom + " » créée : glisse des plaques dedans");
-  publier();
-});
-function supprRub(id){
-  const r = rubriques().find(x => x.id===id); if (!r) return;
-  const dedans = allApps().filter(a => a.cat===id);
-  if (!confirm(`Supprimer la rubrique « ${r.nom} » ?` + (dedans.length ? `\nSes ${dedans.length} appli(s) iront dans « Outils perso ».` : ""))) return;
-  for (const a of dedans){
-    if (S.ajouts.some(x => x.id===a.id)) S.ajouts = S.ajouts.map(x => x.id===a.id ? {...x, cat:"perso"} : x);
-    else S.edits[a.id] = {...(S.edits[a.id]||{}), cat:"perso"};
-  }
-  S.rubriques = rubriques().filter(x => x.id!==id); save(); buildFilters(); render(); toast("Rubrique supprimée"); publier();
-}
 
 /* ── Thème ── */
 function applyTheme(){ const t = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -777,14 +698,13 @@ if (ELEVES){
   $(".titre small").textContent = "Lycée · STI2D · espace élèves";
   $(".titre h1").innerHTML = "Applications <span>STI2D</span>";
 }
-if (ESSAI) document.body.insertAdjacentHTML("afterbegin", '<div class="essai">Version d\'essai — les changements faits ici restent dans ce navigateur et ne modifient pas le portail en ligne</div>');
 applyTheme();
 const lireJson = u => fetch(u, {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
 Promise.all([lireJson("apps.json"), lireJson("reglages.json"), lireJson("donnees/auto.json"), lireServeur()]).then(([apps, reg, auto, srv]) => {
   if (srv && srv.date) reg = srv;
   if (!apps){ $("#vide").hidden = false; $("#vide").textContent = "Impossible de charger la liste des applis (apps.json). Ouvre le portail depuis son adresse en ligne."; return; }
   APPS = apps.apps || [];
-  if (reg) BASE = {edits:reg.edits||{}, ajouts:reg.ajouts||[], masques:reg.masques||[], rubriques:reg.rubriques||[]};
+  if (reg) BASE = {edits:reg.edits||{}, ajouts:reg.ajouts||[], masques:reg.masques||[]};
   if (auto) AUTO = auto;
   if (AUTO.maj) $("#majInfo").textContent = "Vérifié le " + new Date(AUTO.maj).toLocaleDateString("fr-FR", {day:"numeric", month:"long"}) + " à " + new Date(AUTO.maj).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
   buildFilters(); render(); detect();
