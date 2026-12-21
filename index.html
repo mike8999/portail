@@ -151,6 +151,14 @@ body.edition .newrub{display:flex}
 .couleurs input{appearance:none;width:30px;height:30px;border-radius:6px;background:var(--k);margin:0;cursor:pointer;border:3px solid transparent;outline:1px solid var(--line2)}
 .couleurs input:checked{border-color:var(--surface);outline:2px solid var(--text)}
 .essai{background:#e0a100;color:#111;text-align:center;font-size:13px;padding:6px 12px;font-weight:500}
+.tile.avant{box-shadow:-5px 0 0 -1px var(--focus),var(--shadow)}
+.tile.apres{box-shadow:5px 0 0 -1px var(--focus),var(--shadow)}
+.imgbox{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;font-weight:400}
+.imgprev{aspect-ratio:16/10;border:1px solid var(--line2);border-radius:6px;background:var(--surface2) center/cover no-repeat;display:grid;place-items:center;color:var(--text3);font-size:11px;overflow:hidden}
+.imgprev svg{width:40%;height:40%;color:var(--text2)}
+.imgact{display:flex;flex-wrap:wrap;gap:6px}
+.imgact input[type=url]{flex:1 1 100%;padding:6px 8px;border:1px solid var(--line2);border-radius:var(--r);background:var(--surface);font-size:12.5px}
+.tile.cible{outline:3px dashed var(--focus);outline-offset:2px}
 .sec.cible .grid{outline:2px dashed var(--focus);outline-offset:6px;border-radius:var(--r)}
 body.edition .acts,body.edition .meta .niv{display:none}
 .edit-bar button{width:28px;height:28px;border-radius:5px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;display:grid;place-items:center}
@@ -250,7 +258,7 @@ dialog.proj[open]{display:flex;flex-direction:column;align-items:center;justify-
   <button class="btn prof" id="bEdit" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Mode professeur</button>
 </div>
 <div class="bandeau-edit">
-  <p><span><b>Mode professeur</b> : <b>glisse une plaque sur une autre rubrique</b> pour la déplacer (ou clique dessus pour la modifier). Chaque changement est enregistré en ligne et s'applique partout : tous tes appareils et la page élèves. <em id="syncInfo"></em></span>
+  <p><span><b>Mode professeur</b> : <b>glisse une plaque</b> pour changer sa place ou sa rubrique, <b>dépose une image</b> sur une plaque pour changer sa vignette (ou clique dessus pour la modifier). Chaque changement est enregistré en ligne et s'applique partout : tous tes appareils et la page élèves. <em id="syncInfo"></em></span>
     <button class="btn" id="bExport" type="button">Exporter</button>
     <button class="btn" id="bImport" type="button">Importer</button>
     <button class="btn" id="bReset" type="button">Annuler mes changements non enregistrés</button>
@@ -272,6 +280,10 @@ dialog.proj[open]{display:flex;flex-direction:column;align-items:center;justify-
       <label class="f">Adresse (lien)<input type="url" id="aUrl" required placeholder="https://…"></label>
       <label class="f">Description (une phrase)<textarea id="aDesc" maxlength="160" placeholder="À quoi sert l'appli ?"></textarea></label>
       <label class="f">Mode d'emploi (lien facultatif : fiche Notion, vidéo…)<input type="url" id="aDoc" placeholder="https://…"></label>
+      <div class="f">Image de la plaque<div class="imgbox"><div class="imgprev" id="aImgPrev"></div>
+        <div class="imgact"><div class="choix" id="aImgMode"></div>
+          <button class="btn" type="button" id="aImgFich">Choisir une image…</button><input type="file" id="aImgFile" accept="image/*" hidden>
+          <input type="url" id="aImgUrl" placeholder="…ou lien d'une image (Ctrl+V colle une capture)"></div></div></div>
       <div class="f">Niveaux<div class="choix" id="aNiv"></div></div>
       <div class="f">Catégorie<div class="choix" id="aCat"></div></div>
       <label class="chk solo"><input type="checkbox" id="aEleve">Visible sur la page élèves</label>
@@ -315,6 +327,7 @@ dialog.proj[open]{display:flex;flex-direction:column;align-items:center;justify-
   <p class="aide">Clic ou Échap pour fermer</p>
 </dialog>
 
+<input type="file" id="tImgFile" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
@@ -338,6 +351,10 @@ const CATS_BASE = [
 const COULEURS = ["#2463a6","#0e7490","#0f766e","#15803d","#4d7c0f","#a16207","#c2410c","#b91c1c","#b4235a","#9333ea","#7c3aed","#4338ca","#57534e","#334155"];
 /* Rubriques créées en mode professeur : {id, nom, couleur, eleves}, enregistrées avec les autres réglages */
 const rubriques = () => S.rubriques || BASE.rubriques || [];
+/* Ordre des plaques choisi par glisser-déposer : liste d'identifiants */
+const ordre = () => S.ordre || BASE.ordre || [];
+function trier(l){ const o = ordre(), pos = new Map(o.map((id,k) => [id,k]));
+  return l.map((a,k) => [a, pos.has(a.id) ? pos.get(a.id) : 1e6 + k]).sort((x,y) => x[1]-y[1]).map(x => x[0]); }
 /* Rubriques de base renommées / recolorées : {sin:{nom, couleur, eleves}} */
 const renoms = () => S.renoms || BASE.renoms || {};
 const estBase = id => CATS_BASE.some(c => c.id===id && id!=="neuf");
@@ -392,6 +409,7 @@ const ICO_STAR = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1
 const ICO_OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICO_OEILX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
 const ICO_POUB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>';
+const ICO_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>';
 const ICO_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 
 /* =====================================================================
@@ -401,11 +419,11 @@ const ELEVES = new URLSearchParams(location.search).has("eleves");
 const ESSAI = /\/essai\//.test(location.pathname);   // version d'essai : rien n'est envoyé en ligne
 const KEY = "portail-mike8999" + (ELEVES ? "-eleves" : "") + (ESSAI ? "-essai" : "");
 let APPS = [];                                        // apps.json
-let BASE = {edits:{}, ajouts:[], masques:[], rubriques:[], renoms:{}};         // reglages.json
+let BASE = {edits:{}, ajouts:[], masques:[], rubriques:[], renoms:{}, ordre:[]};         // reglages.json
 let AUTO = {apps:{}, trouvees:[]};                    // donnees/auto.json
 let DETECT = [];                                      // repérées en direct depuis le navigateur
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-let S = Object.assign({fav:[], cats:null, niv:null, edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null, catsConnues:null, theme:null}, load());
+let S = Object.assign({fav:[], cats:null, niv:null, edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null, ordre:null, catsConnues:null, theme:null}, load());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let edition = false;
 const SANS_CAPTURE = new Set();   // captures absentes : on ne les redemande pas
@@ -485,10 +503,11 @@ function tile(a){
     </div>
     <div class="edit-bar">
       <button type="button" data-edit aria-label="Modifier">${svg("doc",2)}</button>
+      <button type="button" data-img aria-label="Changer l'image" title="Changer l'image (ou dépose une image sur la plaque)">${ICO_IMG}</button>
       <button type="button" data-hide aria-label="${masque?"Afficher":"Masquer"}">${masque?ICO_OEIL:ICO_OEILX}</button>
       ${a.perso?`<button type="button" data-del aria-label="Supprimer">${ICO_POUB}</button>`:""}
     </div>
-    <div class="pic">${svg(a.ico)}${SANS_CAPTURE.has(a.id)?"":`<img class="shot" src="captures/${esc(a.id)}.jpg" alt="" loading="lazy" data-id="${esc(a.id)}" onerror="SANS_CAPTURE.add(this.dataset.id);this.remove()">`}${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}</div>
+    <div class="pic">${svg(a.ico)}${a.img==="logo" || (!a.img && SANS_CAPTURE.has(a.id))?"":`<img class="shot" src="${esc(a.img || "captures/"+a.id+".jpg")}" alt="" loading="lazy" draggable="false" data-id="${esc(a.id)}" onerror="${a.img?"":"SANS_CAPTURE.add(this.dataset.id);"}this.remove()">`}${a.desc?`<p class="desc">${esc(a.desc)}</p>`:""}</div>
     <div class="txt"><div class="nom"><span class="mini">${svg(a.ico,2.2)}</span>${esc(a.nom)}</div>
       <div class="meta"><span class="host">${HOST_ICO[a.host]||""}${HOSTS[a.host]||""}${a.alt?" +":""}</span><span class="niv">${esc(niv)}</span></div></div>
   </div>`;
@@ -497,7 +516,7 @@ function tile(a){
 function render(){
   const q = norm($("#q").value.trim());
   const apps = allApps();
-  const vis = apps.filter(a =>
+  const vis = trier(apps).filter(a =>
     (edition || !estMasque(a.id)) &&
     S.cats.includes(a.cat) &&
     (!(a.niveaux||[]).length || a.niveaux.some(v => S.niv.includes(v))) &&
@@ -544,6 +563,7 @@ $("#main").addEventListener("click", e => {
       S.ajouts = S.ajouts.filter(x=>x.id!==id); if (BASE.ajouts.some(x=>x.id===id)) S.masques.push(id);
       S.fav = S.fav.filter(x=>x!==id); save(); render(); publier(); } return; }
   if (e.target.closest("[data-edit]")) openApp(id);
+  if (e.target.closest("[data-img]")){ imgDirect = id; $("#tImgFile").click(); }
 });
 
 /* =====================================================================
@@ -558,6 +578,7 @@ function openApp(id, cat){
   $("#aNiv").innerHTML = NIVEAUX.map(([v,l]) => `<label class="chk"><input type="checkbox" value="${v}" ${(a.niveaux||[]).includes(v)?"checked":""}>${l}</label>`).join("");
   $("#aCat").innerHTML = toutesCats().filter(c=>c.id!=="neuf").map(c => `<label class="chk" style="--k:${couleur(c.id)}"><input type="radio" name="acat" value="${c.id}" ${c.id===a.cat?"checked":""}><i></i>${esc(c.nom.split(" — ")[0])}</label>`).join("");
   $("#aIco").innerHTML = Object.keys(I).filter(k=>k!=="book").map(k => `<label title="${k}"><input type="radio" name="aico" value="${k}" ${k===a.ico?"checked":""}><span>${svg(k)}</span></label>`).join("");
+  imgChoix = a.img || ""; imgId = id; majImg();
   const ce = $("#aEleve"); ce.checked = eleveOf(a); delete ce.dataset.touched; ce.onchange = () => ce.dataset.touched = 1;
   $("#aCat").onchange = e => { if (!ce.dataset.touched) ce.checked = eleveOf({cat:e.target.value}); };
   $("#dApp").showModal();
@@ -567,12 +588,54 @@ $("#formApp").addEventListener("submit", e => {
   const cat = (document.querySelector("input[name=acat]:checked")||{}).value || "sin";
   const v = {nom:$("#aNom").value.trim(), url:$("#aUrl").value.trim(), desc:$("#aDesc").value.trim(), doc:$("#aDoc").value.trim(),
     niveaux:[...$("#aNiv").querySelectorAll("input:checked")].map(i=>i.value), cat,
-    ico:(document.querySelector("input[name=aico]:checked")||{}).value || "globe", eleve:$("#aEleve").checked};
+    ico:(document.querySelector("input[name=aico]:checked")||{}).value || "globe", eleve:$("#aEleve").checked, img:imgChoix};
   if (!editId){ S.ajouts.push({id:"p"+Date.now(), ...v}); toast("Application ajoutée"); }
   else if (S.ajouts.some(a=>a.id===editId)){ S.ajouts = S.ajouts.map(a => a.id===editId ? {...a, ...v} : a); toast("Modifiée"); }
   else { S.edits[editId] = v; toast("Modifiée"); }
   save(); buildFilters(); render(); publier();
 });
+
+/* ── Image de la plaque : capture automatique, logo seul ou image choisie ── */
+let imgChoix = "", imgId = null;
+function majImg(){
+  const mode = imgChoix === "logo" ? "logo" : imgChoix ? "perso" : "auto";
+  $("#aImgMode").innerHTML = [["auto","Capture automatique"],["logo","Logo seul"],["perso","Mon image"]].map(([v,l]) =>
+    `<label class="chk"><input type="radio" name="aimg" value="${v}" ${v===mode?"checked":""}>${l}</label>`).join("");
+  const p = $("#aImgPrev"), src = mode==="perso" ? imgChoix : mode==="auto" && imgId ? "captures/"+imgId+".jpg" : "";
+  p.style.backgroundImage = src ? `url("${src.replace(/"/g,'%22')}")` : "";
+  p.innerHTML = src ? "" : mode==="logo" ? svg((document.querySelector("input[name=aico]:checked")||{}).value || "globe") : "aucune capture";
+  $("#aImgUrl").value = mode==="perso" && !imgChoix.startsWith("data:") ? imgChoix : "";
+}
+$("#aImgMode").onchange = e => { const v = e.target.value;
+  if (v==="auto") imgChoix = ""; else if (v==="logo") imgChoix = "logo"; else { $("#aImgFile").click(); return; } majImg(); };
+$("#aImgFich").onclick = () => $("#aImgFile").click();
+$("#aImgFile").onchange = e => { const f = e.target.files[0]; if (f) reduire(f); e.target.value = ""; };
+/* Image changée directement sur la plaque : bouton « image » ou fichier déposé dessus */
+let imgDirect = null;
+function setImg(id, img){
+  if (S.ajouts.some(x => x.id===id)) S.ajouts = S.ajouts.map(x => x.id===id ? {...x, img} : x);
+  else S.edits[id] = {...(S.edits[id]||{}), img};
+  save(); render(); toast("Image changée"); publier();
+}
+$("#tImgFile").onchange = e => { const f = e.target.files[0], id = imgDirect; e.target.value = ""; if (f && id) reduire(f, d => setImg(id, d)); };
+const fichierGlisse = e => edition && !glisseId && [...(e.dataTransfer||{}).types||[]].includes("Files");
+$("#main").addEventListener("dragover", e => { if (!fichierGlisse(e)) return; const t = e.target.closest(".tile");
+  document.querySelectorAll(".cible").forEach(x => x !== t && x.classList.remove("cible"));
+  if (t){ e.preventDefault(); e.dataTransfer.dropEffect = "copy"; t.classList.add("cible"); } });
+$("#main").addEventListener("drop", e => { if (!fichierGlisse(e)) return; const t = e.target.closest(".tile"); nettoie(); if (!t) return;
+  e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/"));
+  if (f) reduire(f, d => setImg(t.dataset.id, d)); else toast("Dépose un fichier image (JPG, PNG…)"); });
+$("#aImgUrl").onchange = e => { const u = e.target.value.trim(); if (/^https?:\/\//.test(u)){ imgChoix = u; majImg(); } else if (!u) { imgChoix = ""; majImg(); } };
+$("#dApp").addEventListener("paste", e => { const f = [...(e.clipboardData||{}).items||[]].find(i => i.type.startsWith("image/")); if (f){ e.preventDefault(); reduire(f.getAsFile()); } });
+function reduire(f, fin){                                   // image ramenée à 400×250 en JPEG (≈ 20 Ko) pour l'enregistrement en ligne
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { const W = 400, H = 250, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const k = Math.max(W/im.width, H/im.height), w = im.width*k, h = im.height*k;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,W,H); g.drawImage(im, (W-w)/2, 0, w, h);
+    const d = c.toDataURL("image/jpeg", .72); URL.revokeObjectURL(u); if (fin) fin(d); else { imgChoix = d; majImg(); } };
+  im.onerror = () => { toast("Image illisible"); URL.revokeObjectURL(u); };
+  im.src = u;
+}
 
 /* ── Mode édition, export / import ── */
 function setEdition(on){
@@ -592,7 +655,7 @@ function fusion(){
   for (const a of trouvees()){ const e = edits[a.id];                 // nouveautés classées → applis à part entière
     if (e && e.cat && e.cat!=="neuf"){ ajouts.push({id:a.id, url:a.url, ico:a.ico, ...e}); delete edits[a.id]; } }
   const masques = [...new Set(BASE.masques.filter(id => !S.affiches.includes(id)).concat(S.masques))];
-  return {version:1, date:new Date().toISOString().slice(0,10), edits, ajouts, masques, rubriques:rubriques(), renoms:renoms()};
+  return {version:1, date:new Date().toISOString().slice(0,10), edits, ajouts, masques, rubriques:rubriques(), renoms:renoms(), ordre:ordre()};
 }
 $("#bExport").onclick = () => {
   const data = fusion();
@@ -603,12 +666,12 @@ $("#bImport").onclick = () => $("#fImport").click();
 $("#fImport").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text());
-    ["edits","ajouts","masques","rubriques","renoms"].forEach(k => { if (d[k]) S[k] = d[k]; }); save(); buildFilters(); render(); toast("Réglages importés"); publier(); }
+    ["edits","ajouts","masques","rubriques","renoms","ordre"].forEach(k => { if (d[k]) S[k] = d[k]; }); save(); buildFilters(); render(); toast("Réglages importés"); publier(); }
   catch { toast("Fichier illisible"); }
   e.target.value = "";
 };
 $("#bReset").onclick = () => { if (confirm("Annuler les changements faits dans ce navigateur ? (reglages.json publié et favoris conservés)")){
-  Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null}); save(); buildFilters(); render(); toast("Changements annulés"); } };
+  Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null, ordre:null}); save(); buildFilters(); render(); toast("Changements annulés"); } };
 
 /* ── Enregistrement en ligne (script apps-script/Code.gs du dépôt, propriété PIN) ── */
 const SYNC = "https://script.google.com/macros/s/AKfycbwGAxgrhb0gM4HHxwxxRPe9uEaeNtTPOaPCskcrtAyYcDBlY0KvrV2D5w5zsU2236IM/exec";
@@ -618,7 +681,7 @@ async function lireServeur(){
   try { const r = await fetch(SYNC + "?action=portail", {cache:"no-store"}); const j = await r.json();
     return j.ok && j.reglages ? j.reglages : null; } catch { return null; }
 }
-function enAttente(){ return Object.keys(S.edits).length + S.ajouts.length + S.masques.length + S.affiches.length + (S.rubriques ? 1 : 0) + (S.renoms ? 1 : 0); }
+function enAttente(){ return Object.keys(S.edits).length + S.ajouts.length + S.masques.length + S.affiches.length + (S.rubriques ? 1 : 0) + (S.renoms ? 1 : 0) + (S.ordre ? 1 : 0); }
 function infoSync(t){ const e = $("#syncInfo"); if (e) e.textContent = t || (enAttente() ? "⚠ " + enAttente() + " changement(s) pas encore enregistré(s) en ligne." : ""); }
 async function publier(){
   if (ELEVES || !enAttente()) { infoSync(); return; }
@@ -626,6 +689,7 @@ async function publier(){
   let pin = lirePin();
   if (!pin){ pin = (prompt("Code professeur (pour enregistrer en ligne) :") || "").trim(); if (!pin){ infoSync(); return; } }
   const data = fusion();
+  if (JSON.stringify(data).length > 380000){ toast("Trop d'images personnalisées : enlèves-en une ou utilise un lien d'image"); infoSync(); return; }
   try {
     const r = await fetch(SYNC, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"portail", pin, reglages:data})});
     const j = await r.json();
@@ -635,8 +699,8 @@ async function publier(){
       infoSync(); return;
     }
     try { localStorage.setItem(KPIN, pin); } catch {}
-    BASE = {edits:data.edits, ajouts:data.ajouts, masques:data.masques, rubriques:data.rubriques, renoms:data.renoms};
-    Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null}); save(); buildFilters(); render();
+    BASE = {edits:data.edits, ajouts:data.ajouts, masques:data.masques, rubriques:data.rubriques, renoms:data.renoms, ordre:data.ordre};
+    Object.assign(S, {edits:{}, ajouts:[], masques:[], affiches:[], rubriques:null, renoms:null, ordre:null}); save(); buildFilters(); render();
     toast("Enregistré partout"); infoSync();
   } catch { toast("Hors ligne : changement gardé dans ce navigateur"); infoSync(); }
 }
@@ -655,14 +719,26 @@ $("#main").addEventListener("dragstart", e => {
   const t = e.target.closest(".tile"); if (!edition || !t) return;
   glisseId = t.dataset.id; t.classList.add("glisse"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", glisseId);
 });
-$("#main").addEventListener("dragend", () => { glisseId = null; document.querySelectorAll(".glisse,.cible").forEach(x => x.classList.remove("glisse","cible")); });
+$("#main").addEventListener("dragend", () => { glisseId = null; nettoie(); });
+const nettoie = () => document.querySelectorAll(".glisse,.cible,.avant,.apres").forEach(x => x.classList.remove("glisse","cible","avant","apres"));
+function cibleTuile(e){ const t = e.target.closest(".sec[data-cat] .tile"); if (!t || t.dataset.id === glisseId) return null;
+  const r = t.getBoundingClientRect(); return {t, apres: e.clientX > r.left + r.width/2}; }
 $("#main").addEventListener("dragover", e => {
   const sec = e.target.closest(".sec[data-cat]"); if (!glisseId || !sec || sec.dataset.cat === "neuf") return;
-  e.preventDefault(); document.querySelectorAll(".cible").forEach(x => x !== sec && x.classList.remove("cible")); sec.classList.add("cible");
+  e.preventDefault(); document.querySelectorAll(".cible,.avant,.apres").forEach(x => x.classList.remove("cible","avant","apres")); sec.classList.add("cible");
+  const c = cibleTuile(e); if (c) c.t.classList.add(c.apres ? "apres" : "avant");
 });
 $("#main").addEventListener("drop", e => {
   const sec = e.target.closest(".sec[data-cat]"); if (!glisseId || !sec || sec.dataset.cat === "neuf") return;
-  e.preventDefault(); const id = glisseId; glisseId = null; deplacer(id, sec.dataset.cat);
+  e.preventDefault(); const id = glisseId, c = cibleTuile(e); glisseId = null; nettoie();
+  const l = trier(allApps()).map(a => a.id).filter(x => x !== id);
+  let k = c ? l.indexOf(c.t.dataset.id) + (c.apres ? 1 : 0)
+            : (() => { const ids = [...sec.querySelectorAll(".tile")].map(t => t.dataset.id).filter(x => x !== id);   // fin de la rubrique
+                       return ids.length ? l.indexOf(ids[ids.length-1]) + 1 : l.length; })();
+  l.splice(k, 0, id); S.ordre = l;
+  const a = allApps().find(x => x.id === id);
+  if (a && a.cat !== sec.dataset.cat) deplacer(id, sec.dataset.cat);
+  else { save(); render(); publier(); }
 });
 
 /* ── Rubriques créées en mode professeur ── */
@@ -795,7 +871,7 @@ Promise.all([lireJson("apps.json"), lireJson("reglages.json"), lireJson("donnees
   if (srv && srv.date) reg = srv;
   if (!apps){ $("#vide").hidden = false; $("#vide").textContent = "Impossible de charger la liste des applis (apps.json). Ouvre le portail depuis son adresse en ligne."; return; }
   APPS = apps.apps || [];
-  if (reg) BASE = {edits:reg.edits||{}, ajouts:reg.ajouts||[], masques:reg.masques||[], rubriques:reg.rubriques||[], renoms:reg.renoms||{}};
+  if (reg) BASE = {edits:reg.edits||{}, ajouts:reg.ajouts||[], masques:reg.masques||[], rubriques:reg.rubriques||[], renoms:reg.renoms||{}, ordre:reg.ordre||[]};
   if (auto) AUTO = auto;
   if (AUTO.maj) $("#majInfo").textContent = "Vérifié le " + new Date(AUTO.maj).toLocaleDateString("fr-FR", {day:"numeric", month:"long"}) + " à " + new Date(AUTO.maj).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
   buildFilters(); render(); detect();
