@@ -21,6 +21,8 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = "https://mike8999.github.io/"
 COMPTE = "mike8999"
 IGNORE = {"arduino", "portail", "STI2D_BTS_BUT"}
+# Images fixes : ces applis affichent de vrais prénoms, leur capture ne doit jamais être refaite.
+CAPTURES_FIXES = {"gh-papiers-cadeaux"}
 DOSSIERS_IGNORES = {"netlify", "node_modules", ".github", "scripts", "donnees", "captures", "icones", "assets"}
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
 SYNC = "https://script.google.com/macros/s/AKfycbwGAxgrhb0gM4HHxwxxRPe9uEaeNtTPOaPCskcrtAyYcDBlY0KvrV2D5w5zsU2236IM/exec?action=portail"
@@ -141,6 +143,7 @@ def main():
     lundi = MAINTENANT.weekday() == 0
     a_faire = [a for a in liste + trouvees
                if 200 <= etat[a["id"]]["statut"] < 400 and (forcer_captures or lundi or not os.path.exists(chemin("captures", a["id"] + ".jpg")))]
+    a_faire = [a for a in a_faire if a["id"] not in CAPTURES_FIXES]
     if a_faire:
         captures(a_faire)
 
