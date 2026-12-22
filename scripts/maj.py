@@ -20,7 +20,7 @@ import urllib.request
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GH = "https://mike8999.github.io/"
 COMPTE = "mike8999"
-IGNORE = {"arduino", "portail", "STI2D_BTS_BUT"}
+IGNORE = {"arduino", "portail", "STI2D_BTS_BUT", "vote_accroche_sac"}
 # Images fixes : ces applis affichent de vrais prénoms, leur capture ne doit jamais être refaite.
 CAPTURES_FIXES = {"gh-papiers-cadeaux"}
 DOSSIERS_IGNORES = {"netlify", "node_modules", ".github", "scripts", "donnees", "captures", "icones", "assets"}

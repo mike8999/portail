@@ -363,7 +363,7 @@ const catOf = id => toutesCats().find(c => c.id===id) || {id, nom:id};
 const couleur = id => (rubriques().find(r => r.id===id)||{}).couleur || (renoms()[id]||{}).couleur || `var(--c-${id})`;
 const NIVEAUX = [["College","Collège"],["2de","2de"],["1re","1re"],["Tle","Tle"],["BTS","BTS"]];
 const CATS_ELEVES = ["sin","ee","itec","jeux","fab"];      // visibles par défaut sur la page élèves
-const IGNORE = ["arduino","portail","STI2D_BTS_BUT"];        // dépôts à ne jamais proposer
+const IGNORE = ["arduino","portail","STI2D_BTS_BUT","vote_accroche_sac"];        // dépôts à ne jamais proposer
 const JOURS_NOUVEAU = 30, JOURS_MAJ = 14;
 const GH = "https://mike8999.github.io/";
 
