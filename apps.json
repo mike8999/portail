@@ -40,6 +40,7 @@
     {"id":"plaques-box","nom":"Plaques de box — So Caval","url":"https://mike8999.github.io/plaques-box/","alt":"https://mike8999.github.io/plaques-box/admin.html","host":"github","cat":"classe","ico":"laser","niveaux":[],"desc":"Les adhérents envoient le nom et la photo de leur cheval ; PDF de gravure Epilog (12 plaques 150 × 100 mm) côté admin.","depot":"plaques-box"},
 
     {"id":"impots","nom":"Simulateur impôt sur le revenu","url":"https://mike8999.github.io/impots/","host":"github","cat":"perso","ico":"coins","niveaux":[],"desc":"Calcul détaillé de l'impôt du foyer et du prélèvement à la source.","depot":"impots"},
+    {"id":"puzzle","nom":"Puzzle photo","url":"https://mike8999.github.io/isole-x/puzzle-photo/","host":"github","cat":"perso","ico":"tiles","niveaux":[],"desc":"Une photo découpée en 12, 48 ou 108 pièces à assembler à l'écran, avec export du tracé de découpe laser en SVG.","depot":"isole-x","dossier":"puzzle-photo"},
     {"id":"calepinage","nom":"Calepinage — visualiseur","url":"https://mike8999.github.io/brico_Calepinage/","host":"github","cat":"perso","ico":"tiles","niveaux":[],"desc":"Poser des carreaux à l'échelle sur un plan, avec zoom et rotation.","depot":"brico_Calepinage"}
   ]
 }
