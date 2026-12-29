@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-28T13:09+00:00",
+ "maj": "2026-12-29T12:35+00:00",
  "apps": {
   "moniteur": {
    "statut": 200,
@@ -186,6 +186,11 @@
    "modif": null,
    "vu": "2026-12-12"
   },
+  "gh-sii": {
+   "statut": 200,
+   "modif": null,
+   "vu": "2026-12-29"
+  },
   "ix-ilots": {
    "statut": 200,
    "modif": "2026-11-30",
@@ -198,6 +203,13 @@
    "nom": "Lexique",
    "desc": "",
    "url": "https://mike8999.github.io/lexique/",
+   "host": "github"
+  },
+  {
+   "id": "gh-sii",
+   "nom": "Sii",
+   "desc": "Site de cours SII, version d'essai",
+   "url": "https://mike8999.github.io/sii/",
    "host": "github"
   },
   {
